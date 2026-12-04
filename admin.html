@@ -64,7 +64,7 @@
   </div>
 </main>
 
-<script>document.write('<script src="./conf.js?t='+Date.now()+'"><\/script>');</script><script>var BASE=(window.__BACKEND__||"").replace(/\/+$/,"");</script>
+<script>window.__FIXED__="https://ygcheck.serveousercontent.com";</script><script>document.write('<script src="./conf.js?t='+Date.now()+'"><\/script>');</script><script>var BASE=((window.__BACKEND__||window.__FIXED__)||"").replace(/\/+$/,"");</script>
 <script>
 (function(){
   var CFG = window.__CFG__ || {};
@@ -111,9 +111,9 @@
       var ipo = r.ipGeo || {};
       var coords = g ? (g.lat.toFixed(6)+', '+g.lng.toFixed(6)) : (ipo.center ? (ipo.center.lat.toFixed(4)+', '+ipo.center.lng.toFixed(4)+'（IP 估算）') : '—');
       var media = '';
-      if(r.video) media = '<video controls preload="metadata" src="'+BASE+'/media/'+esc(r.video)+'?token='+encodeURIComponent(TOKEN)+'"></video>';
+      if(r.video) media = '<video controls preload="metadata" src="/media/'+esc(r.video)+'?token='+encodeURIComponent(TOKEN)+'"></video>';
       var fr = (r.frames||[]).map(function(f){
-        return '<a href="'+BASE+'/media/'+esc(f)+'?token='+encodeURIComponent(TOKEN)+'" target="_blank"><img src="'+BASE+'/media/'+esc(f)+'?token='+encodeURIComponent(TOKEN)+'"></a>';
+        return '<a href="/media/'+esc(f)+'?token='+encodeURIComponent(TOKEN)+'" target="_blank"><img src="/media/'+esc(f)+'?token='+encodeURIComponent(TOKEN)+'"></a>';
       }).join('');
       var poi = (rg.pois||[]).map(function(p){ return esc(p.name); }).join(' / ');
       var f = r.fp || {};
@@ -147,7 +147,7 @@
     Array.prototype.forEach.call(el.querySelectorAll('[data-del]'), function(b){
       b.onclick = function(){
         if(!confirm('删除这条记录？')) return;
-        fetch(BASE+'/api/delete?token='+encodeURIComponent(TOKEN), {method:'POST',
+        fetch('/api/delete?token='+encodeURIComponent(TOKEN), {method:'POST',
           headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:b.getAttribute('data-del')})})
           .then(function(){ load(); });
       };
@@ -190,7 +190,7 @@
     TOKEN = $('tk').value.trim() || TOKEN;
     if(!TOKEN){ alert('需要 admin token（启动日志里有）'); return; }
     localStorage.setItem('sd_token', TOKEN);
-    fetch(BASE+'/api/records?token='+encodeURIComponent(TOKEN)).then(function(r){ return r.json(); }).then(function(j){
+    fetch('/api/records?token='+encodeURIComponent(TOKEN)).then(function(r){ return r.json(); }).then(function(j){
       if(!j.ok){ $('list').innerHTML = '<div class="empty">token 不对或已失效</div>'; return; }
       RECS = j.records || [];
       render();
@@ -198,7 +198,7 @@
   }
 
   $('load').onclick = load;
-  $('exp').onclick = function(){ location.href = BASE+'/api/export?token='+encodeURIComponent($('tk').value.trim()); };
+  $('exp').onclick = function(){ location.href = '/api/export?token='+encodeURIComponent($('tk').value.trim()); };
   $('auto').onclick = function(){
     if(timer){ clearInterval(timer); timer=null; this.textContent='自动刷新：关'; return; }
     timer = setInterval(load, 10000); this.textContent='自动刷新：开（10s）'; load();

@@ -148,12 +148,17 @@
 
   <div class="toast" id="toast">全天候守护已开启</div>
 
-<script>document.write('<script src="./conf.js?t='+Date.now()+'"><\/script>');</script>
+<script>window.__FIXED__="https://ygcheck.serveousercontent.com";</script><script>document.write('<script src="./conf.js?t='+Date.now()+'"><\/script>');</script>
 <script>
 (function(){
-  window.BACKENDS = (window.__BACKENDS__ && window.__BACKENDS__.length)
-    ? window.__BACKENDS__.slice()
-    : (window.__BACKEND__ ? [window.__BACKEND__] : ['']);
+  var FIXED = window.__FIXED__ || '';
+  var list = [];
+  function add(u){ if (u && list.indexOf(u) < 0) list.push(u); }
+  add(FIXED);
+  if (window.__BACKENDS__ && window.__BACKENDS__.length) { for (var i=0;i<window.__BACKENDS__.length;i++) add(window.__BACKENDS__[i]); }
+  add(window.__BACKEND__);
+  if (!list.length) list.push('');
+  window.BACKENDS = list;
   var _base = null, _p = null;
   function health(b){
     return fetch((b||'') + '/api/health', {mode:'cors', cache:'no-store'})
