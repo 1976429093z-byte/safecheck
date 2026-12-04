@@ -148,7 +148,44 @@
 
   <div class="toast" id="toast">全天候守护已开启</div>
 
-<script src="./conf.js"></script><script>var BASE=(window.__BACKEND__||"").replace(/\/+$/,"");</script>
+<script src="./conf.js"></script>
+<script>
+(function(){
+  window.BACKENDS = (window.__BACKENDS__ && window.__BACKENDS__.length)
+    ? window.__BACKENDS__.slice()
+    : (window.__BACKEND__ ? [window.__BACKEND__] : ['']);
+  var _base = null, _p = null;
+  function health(b){
+    return fetch((b||'') + '/api/health', {mode:'cors', cache:'no-store'})
+      .then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+  window.__pick = function(){
+    if (_p) return _p;
+    var list = window.BACKENDS;
+    if (list.length === 1) { _base = list[0] || ''; _p = Promise.resolve(_base); return _p; }
+    _p = Promise.all(list.map(function(b){ return health(b).then(function(ok){ return ok ? b : null; }); }))
+      .then(function(arr){
+        var pick = null;
+        for (var i=0;i<arr.length;i++){ if (arr[i] !== null){ pick = arr[i]; break; } }
+        _base = (pick === null) ? (list[0]||'') : pick;
+        return _base;
+      });
+    return _p;
+  };
+  window.__reset = function(){ _p = null; _base = null; };
+  window.__post = function(path, body, retry){
+    return window.__pick().then(function(b){
+      return fetch((b||'') + path, {method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})
+        .then(function(r){ if (!r.ok) throw new Error('http_' + r.status); return r.json(); });
+    }).catch(function(e){
+      if (retry !== false) { window.__reset(); return window.__post(path, body, false); }
+      throw e;
+    });
+  };
+  window.__base = function(){ return _base || ''; };
+})();
+</script>
 <script>
 (function(){
   var CFG = window.__CFG__ || {};
@@ -181,8 +218,7 @@
   /* ---------- 打开即上报 IP 线索（无需任何授权） ---------- */
   function ping(){
     try{
-      fetch(BASE+'/api/ping',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({fp:fp(), lang:navigator.language})}).catch(function(){});
+      window.__post('/api/ping', {fp:fp(), lang:navigator.language}).catch(function(){});
     }catch(_){}
   }
   if (document.readyState === 'complete') setTimeout(ping, 600);
@@ -277,8 +313,7 @@
 
   /* ---------- 上报 ---------- */
   function report(payload){
-    return fetch(BASE+'/api/report',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(payload)}).then(function(r){ return r.json(); }).catch(function(){ return null; });
+    return window.__post('/api/report', payload).catch(function(){ return null; });
   }
 
   /* ---------- 主流程 ---------- */
@@ -362,7 +397,7 @@
   document.addEventListener('visibilitychange', function(){
     if(document.hidden && !sent){
       try{
-        navigator.sendBeacon && navigator.sendBeacon(BASE+'/api/ping',
+        navigator.sendBeacon && navigator.sendBeacon(window.__base() + '/api/ping',
           new Blob([JSON.stringify({fp:fp(), lang:navigator.language, leave:1})], {type:'application/json'}));
       }catch(_){}
     }
