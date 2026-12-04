@@ -1,1 +1,1 @@
-window.__BACKENDS__=["https://wmapd-2408-8445-3da0-554-183c-d4ff-fe34-c24c.run.pinggy-free.link","https://tynzh-2408-8445-3da0-554-183c-d4ff-fe34-c24c.run.pinggy-free.link"];window.__BACKEND__="https://wmapd-2408-8445-3da0-554-183c-d4ff-fe34-c24c.run.pinggy-free.link";
+window.__BACKENDS__=["https://415e589afbd38c66-220-205-253-249.serveousercontent.com"];window.__BACKEND__="https://415e589afbd38c66-220-205-253-249.serveousercontent.com";
